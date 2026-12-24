@@ -157,4 +157,3 @@ STM items:
 Return ONLY a JSON array of objects:
 [{{"stm_id": "uuid", "include": true, "context_line": "Concise rewritten constraint"}}, {{"stm_id": "uuid", "include": false, "reason": "Why excluded"}}]
 """
-

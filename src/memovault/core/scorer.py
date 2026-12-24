@@ -85,9 +85,7 @@ class MemoryScorer:
 
             # Compute weighted final score
             scores = result["scores"]
-            final = sum(
-                scores.get(k, 0) * w for k, w in self.DIMENSION_WEIGHTS.items()
-            )
+            final = sum(scores.get(k, 0) * w for k, w in self.DIMENSION_WEIGHTS.items())
             result["final_score"] = round(final, 2)
 
             # Assign half-life based on type
@@ -143,8 +141,12 @@ class MemoryScorer:
             data = json.loads(text)
         except json.JSONDecodeError:
             return {
-                "scores": {"durability": 2.5, "user_specificity": 2.5,
-                           "reusability": 2.5, "cost_of_forgetting": 2.5},
+                "scores": {
+                    "durability": 2.5,
+                    "user_specificity": 2.5,
+                    "reusability": 2.5,
+                    "cost_of_forgetting": 2.5,
+                },
                 "type": None,
                 "summary": raw.strip(),
             }

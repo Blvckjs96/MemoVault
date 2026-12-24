@@ -1,6 +1,5 @@
 """Memory consolidation — find and merge near-duplicate memories."""
 
-import json
 from typing import Any
 
 from memovault.llm.base import BaseLLM
@@ -53,8 +52,10 @@ class MemoryConsolidator:
             similar = search_fn(mem.memory, top_k=10)
             # Filter to those above threshold (and not self)
             group = [
-                s for s in similar
-                if s.id != mem.id and s.id not in seen_ids
+                s
+                for s in similar
+                if s.id != mem.id
+                and s.id not in seen_ids
                 and getattr(s, "_score", 1.0) >= similarity_threshold
             ]
 
@@ -90,9 +91,7 @@ class MemoryConsolidator:
 
     def _merge(self, items: list[MemoryItem]) -> str | None:
         """Use the LLM to merge a group of similar memories into one."""
-        numbered = "\n".join(
-            f"{i + 1}. {item.memory}" for i, item in enumerate(items)
-        )
+        numbered = "\n".join(f"{i + 1}. {item.memory}" for i, item in enumerate(items))
         messages = [
             {"role": "system", "content": CONSOLIDATION_PROMPT},
             {"role": "user", "content": numbered},
@@ -133,10 +132,7 @@ class MemoryConsolidator:
                 continue
 
             similar = search_fn(mem.memory, top_k=10)
-            group = [
-                s for s in similar
-                if s.id != mem.id and s.id not in seen_ids
-            ]
+            group = [s for s in similar if s.id != mem.id and s.id not in seen_ids]
 
             if group:
                 groups += 1

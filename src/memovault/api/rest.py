@@ -20,11 +20,11 @@ from memovault.api.models import (
     SearchRequest,
     SearchResponse,
     SessionContextResponse,
-    SessionStartRequest,
     SessionResponse,
-    STMItemResponse,
+    SessionStartRequest,
     StatsResponse,
     StatusResponse,
+    STMItemResponse,
     TokenStatsResponse,
 )
 from memovault.core.memovault import MemoVault
@@ -112,9 +112,7 @@ def create_app(memovault: MemoVault | None = None) -> FastAPI:
                 type_counts[t] = type_counts.get(t, 0) + 1
 
             scorer_model = (
-                vault.settings.scorer_ollama_model
-                or vault.settings.scorer_openai_model
-                or None
+                vault.settings.scorer_ollama_model or vault.settings.scorer_openai_model or None
             )
 
             # Count LTM statuses
@@ -225,7 +223,9 @@ def create_app(memovault: MemoVault | None = None) -> FastAPI:
             if filter_dict:
                 kwargs["filter"] = filter_dict
 
-            results = vault.search(request.query, request.top_k, max_age_days=request.max_age_days, **kwargs)
+            results = vault.search(
+                request.query, request.top_k, max_age_days=request.max_age_days, **kwargs
+            )
             return SearchResponse(
                 memories=[
                     MemoryResponse(
@@ -384,8 +384,7 @@ def create_app(memovault: MemoVault | None = None) -> FastAPI:
         try:
             all_memories = vault.get_all()
             candidates = [
-                m for m in all_memories
-                if getattr(m.metadata, "ltm_status", None) == "candidate"
+                m for m in all_memories if getattr(m.metadata, "ltm_status", None) == "candidate"
             ]
             recent = candidates[-limit:] if len(candidates) > limit else candidates
             recent.reverse()
@@ -414,7 +413,8 @@ def create_app(memovault: MemoVault | None = None) -> FastAPI:
         try:
             all_memories = vault.get_all()
             promoted = [
-                m for m in all_memories
+                m
+                for m in all_memories
                 if getattr(m.metadata, "ltm_status", None) == "promoted"
                 or getattr(m.metadata, "ltm_status", None) is None
             ]
@@ -515,7 +515,9 @@ def create_app(memovault: MemoVault | None = None) -> FastAPI:
 
     @app.get("/session/context", response_model=SessionContextResponse, tags=["Sessions"])
     async def get_session_context(
-        query: str | None = Query(default=None, max_length=4096, description="Prompt to find relevant facts"),
+        query: str | None = Query(
+            default=None, max_length=4096, description="Prompt to find relevant facts"
+        ),
         top_k: int = Query(default=5, ge=1, le=20),
     ):
         """Return recent session summaries + relevant facts for context continuity.

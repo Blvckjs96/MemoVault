@@ -19,15 +19,9 @@ class UserProfile(BaseModel):
     name: str | None = Field(default=None, description="User's name")
     timezone: str | None = Field(default=None, description="User's timezone")
     language: str | None = Field(default=None, description="Preferred language")
-    style: str | None = Field(
-        default=None, description="Communication style preference"
-    )
-    projects: list[str] = Field(
-        default_factory=list, description="Active projects"
-    )
-    preferences: dict[str, Any] = Field(
-        default_factory=dict, description="General preferences"
-    )
+    style: str | None = Field(default=None, description="Communication style preference")
+    projects: list[str] = Field(default_factory=list, description="Active projects")
+    preferences: dict[str, Any] = Field(default_factory=dict, description="General preferences")
     custom_fields: dict[str, Any] = Field(
         default_factory=dict, description="Any additional user-defined fields"
     )
@@ -80,9 +74,7 @@ class ProfileManager:
 
     def save(self) -> None:
         """Persist profile to disk."""
-        self._path.write_text(
-            self._profile.model_dump_json(indent=2), encoding="utf-8"
-        )
+        self._path.write_text(self._profile.model_dump_json(indent=2), encoding="utf-8")
         logger.debug(f"Profile saved to {self._path}")
 
     def update_field(self, field: str, value: Any) -> None:

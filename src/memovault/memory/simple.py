@@ -77,11 +77,7 @@ class SimpleMemory(BaseTextMemory):
         scores = bm25.get_scores(query_tokens)
 
         # Pair memories with scores, filter out zero-score results
-        scored = [
-            (mem, score)
-            for mem, score in zip(self.memories, scores)
-            if score > 0
-        ]
+        scored = [(mem, score) for mem, score in zip(self.memories, scores) if score > 0]
         scored.sort(key=lambda x: x[1], reverse=True)
 
         return [MemoryItem(**mem) for mem, _ in scored[:top_k]]

@@ -38,9 +38,7 @@ class EmbedderFactory:
             return OllamaEmbedder(config.config)
         elif config.backend == "sentence_transformer":
             if not isinstance(config.config, SentenceTransformerConfig):
-                raise ValueError(
-                    "Sentence Transformer backend requires SentenceTransformerConfig"
-                )
+                raise ValueError("Sentence Transformer backend requires SentenceTransformerConfig")
             return SentenceTransformerEmbedder(config.config)
         else:
             raise ValueError(f"Unsupported embedder backend: {config.backend}")

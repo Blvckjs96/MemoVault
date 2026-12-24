@@ -18,9 +18,7 @@ class SentenceTransformerEmbedder(BaseEmbedder):
         """
         self.config = config
         self._model = None
-        logger.info(
-            f"Sentence Transformer Embedder will use model: {config.model_name_or_path}"
-        )
+        logger.info(f"Sentence Transformer Embedder will use model: {config.model_name_or_path}")
 
     @property
     def model(self):

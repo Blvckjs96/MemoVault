@@ -21,7 +21,9 @@ class SearchRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=100, description="Number of results to return")
     memory_type: str | None = Field(default=None, description="Filter by memory type")
     source: str | None = Field(default=None, description="Filter by source")
-    max_age_days: int | None = Field(default=None, ge=1, le=36500, description="Exclude memories older than N days")
+    max_age_days: int | None = Field(
+        default=None, ge=1, le=36500, description="Exclude memories older than N days"
+    )
 
 
 class ChatRequest(BaseModel):
@@ -67,6 +69,7 @@ class StatusResponse(BaseModel):
 
 # Intelligence Layer Models
 
+
 class ProfileUpdateRequest(BaseModel):
     """Request to update a profile field."""
 
@@ -86,14 +89,18 @@ class SessionContextResponse(BaseModel):
     """Rich context for session continuity."""
 
     recap: list[str] = Field(default_factory=list, description="Recent session summaries (last 3)")
-    relevant_facts: list[str] = Field(default_factory=list, description="Facts relevant to the query")
+    relevant_facts: list[str] = Field(
+        default_factory=list, description="Facts relevant to the query"
+    )
     profile: str = Field(default="", description="User profile summary")
 
 
 class SessionStartRequest(BaseModel):
     """Request to start a session."""
 
-    first_message: str | None = Field(default=None, description="Optional first message for context")
+    first_message: str | None = Field(
+        default=None, description="Optional first message for context"
+    )
 
 
 class SessionResponse(BaseModel):

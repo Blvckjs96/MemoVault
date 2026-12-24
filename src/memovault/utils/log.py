@@ -29,6 +29,7 @@ def get_logger(name: str) -> logging.Logger:
 
         # Get log level from environment
         import os
+
         log_level = os.environ.get("MEMOVAULT_LOG_LEVEL", "INFO").upper()
         logger.setLevel(getattr(logging, log_level, logging.INFO))
 

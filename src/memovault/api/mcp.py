@@ -207,7 +207,9 @@ class MemoVaultMCPServer:
                     "memories": [
                         {
                             "id": mem.id,
-                            "memory": mem.memory[:100] + "..." if len(mem.memory) > 100 else mem.memory,
+                            "memory": mem.memory[:100] + "..."
+                            if len(mem.memory) > 100
+                            else mem.memory,
                             "type": mem.metadata.type,
                         }
                         for mem in recent
@@ -284,7 +286,9 @@ class MemoVaultMCPServer:
                     "items": [
                         {
                             "id": item.id,
-                            "content": item.content[:100] + "..." if len(item.content) > 100 else item.content,
+                            "content": item.content[:100] + "..."
+                            if len(item.content) > 100
+                            else item.content,
                             "utility_score": item.utility_score,
                             "category": item.category,
                             "decay_turns": item.decay_turns,
@@ -310,16 +314,15 @@ class MemoVaultMCPServer:
             try:
                 all_memories = self.vault.get_all()
                 candidates = sum(
-                    1 for m in all_memories
+                    1
+                    for m in all_memories
                     if getattr(m.metadata, "ltm_status", None) == "candidate"
                 )
                 promoted = sum(
-                    1 for m in all_memories
-                    if getattr(m.metadata, "ltm_status", None) == "promoted"
+                    1 for m in all_memories if getattr(m.metadata, "ltm_status", None) == "promoted"
                 )
                 legacy = sum(
-                    1 for m in all_memories
-                    if getattr(m.metadata, "ltm_status", None) is None
+                    1 for m in all_memories if getattr(m.metadata, "ltm_status", None) is None
                 )
                 stm_count = self.vault.stm.count() if self.vault.stm else 0
 
@@ -410,9 +413,7 @@ class MemoVaultMCPServer:
                 Dictionary with profile, recap, and relevant facts
             """
             try:
-                context = self.vault.get_session_context(
-                    query=first_message, top_k=5
-                )
+                context = self.vault.get_session_context(query=first_message, top_k=5)
                 return {
                     "profile": context["profile"],
                     "recap": context["recap"],
@@ -444,9 +445,7 @@ class MemoVaultMCPServer:
                 Statistics about the consolidation
             """
             try:
-                stats = self.vault.consolidate_memories(
-                    similarity_threshold=threshold
-                )
+                stats = self.vault.consolidate_memories(similarity_threshold=threshold)
                 return {
                     "status": "completed",
                     "merged_groups": stats["merged_groups"],

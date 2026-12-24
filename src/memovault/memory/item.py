@@ -17,9 +17,7 @@ class MemoryMetadata(BaseModel):
     source: Literal["conversation", "manual", "document", "system"] | None = Field(
         default="conversation", description="Origin of the memory"
     )
-    tags: list[str] | None = Field(
-        default=None, description="Tags for categorization"
-    )
+    tags: list[str] | None = Field(default=None, description="Tags for categorization")
     created_at: str = Field(
         default_factory=lambda: datetime.now().isoformat(),
         description="Creation timestamp",
@@ -36,9 +34,7 @@ class MemoryMetadata(BaseModel):
     created_turn: int | None = Field(default=None, description="Turn when STM item was created")
 
     # LTM lifecycle fields
-    ltm_status: str | None = Field(
-        default=None, description="LTM status: candidate or promoted"
-    )
+    ltm_status: str | None = Field(default=None, description="LTM status: candidate or promoted")
     ltm_scores: dict[str, float] | None = Field(
         default=None,
         description="LTM scoring dimensions: durability, user_specificity, reusability, cost_of_forgetting",

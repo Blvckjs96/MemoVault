@@ -1,6 +1,5 @@
 """Environment-based settings for MemoVault."""
 
-import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -30,9 +29,7 @@ class Settings(BaseSettings):
     llm_max_tokens: int = Field(default=4096)
 
     # Embedder Settings
-    embedder_backend: Literal["openai", "ollama", "sentence_transformer"] = Field(
-        default="openai"
-    )
+    embedder_backend: Literal["openai", "ollama", "sentence_transformer"] = Field(default="openai")
     embedder_openai_model: str = Field(default="text-embedding-3-small")
     embedder_openai_dims: int = Field(default=1536)
     embedder_ollama_model: str = Field(default="nomic-embed-text:latest")
@@ -73,9 +70,7 @@ class Settings(BaseSettings):
     ltm_max_capacity: int = Field(
         default=10000, description="Max LTM capacity for memory pressure calculation"
     )
-    stm_enabled: bool = Field(
-        default=True, description="Enable short-term memory"
-    )
+    stm_enabled: bool = Field(default=True, description="Enable short-term memory")
     promotion_recall_threshold: int = Field(
         default=3, description="Recall count required to promote candidate to LTM"
     )

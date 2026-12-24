@@ -70,7 +70,9 @@ class STMStore:
         now = time.monotonic()
         h = self._content_hash(content)
         # Prune stale entries
-        self._recent_hashes = {k: v for k, v in self._recent_hashes.items() if now - v < self._DEDUP_WINDOW_SECONDS}
+        self._recent_hashes = {
+            k: v for k, v in self._recent_hashes.items() if now - v < self._DEDUP_WINDOW_SECONDS
+        }
         return h in self._recent_hashes
 
     def _register_hash(self, content: str) -> None:
@@ -153,8 +155,7 @@ class STMStore:
         """Remove items past their decay window."""
         before = len(self._items)
         self._items = [
-            i for i in self._items
-            if (self._current_turn - i.created_turn) <= i.decay_turns
+            i for i in self._items if (self._current_turn - i.created_turn) <= i.decay_turns
         ]
         evicted = before - len(self._items)
         if evicted > 0:

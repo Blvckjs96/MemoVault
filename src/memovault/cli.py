@@ -70,7 +70,9 @@ def main():
     se_hook.add_argument("--api", default="http://localhost:8080", help="MemoVault REST API URL")
 
     # Service commands (background daemon for REST API)
-    svc_parser = subparsers.add_parser("service", help="Manage the MemoVault background API service")
+    svc_parser = subparsers.add_parser(
+        "service", help="Manage the MemoVault background API service"
+    )
     svc_sub = svc_parser.add_subparsers(dest="service_command")
     svc_start = svc_sub.add_parser("start", help="Start REST API in background")
     svc_start.add_argument("--host", default="0.0.0.0")
@@ -341,6 +343,7 @@ def _assert_localhost_url(url: str) -> str:
     """
     import os
     from urllib.parse import urlparse
+
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         print(f"[memovault] Blocked: api URL must use http or https ({url!r})", file=sys.stderr)

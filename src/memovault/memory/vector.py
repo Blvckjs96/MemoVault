@@ -46,10 +46,7 @@ class VectorMemory(BaseTextMemory):
             return []
 
         # Convert to MemoryItem if needed
-        memory_items = [
-            MemoryItem(**mem) if isinstance(mem, dict) else mem
-            for mem in memories
-        ]
+        memory_items = [MemoryItem(**mem) if isinstance(mem, dict) else mem for mem in memories]
 
         # Generate embeddings
         texts = [mem.memory for mem in memory_items]
@@ -124,11 +121,7 @@ class VectorMemory(BaseTextMemory):
             List of all memories.
         """
         results = self.vector_db.get_all()
-        return [
-            MemoryItem(**result.payload)
-            for result in results
-            if result.payload
-        ]
+        return [MemoryItem(**result.payload) for result in results if result.payload]
 
     def update(self, memory_id: str, memory: MemoryItem | dict[str, Any]) -> None:
         """Update a memory.

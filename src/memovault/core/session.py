@@ -36,9 +36,7 @@ class SessionManager:
         if not messages:
             return ""
 
-        conversation = "\n".join(
-            f"{m['role'].capitalize()}: {m['content']}" for m in messages
-        )
+        conversation = "\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in messages)
         llm_messages = [
             {"role": "system", "content": SESSION_SUMMARY_PROMPT},
             {"role": "user", "content": conversation},

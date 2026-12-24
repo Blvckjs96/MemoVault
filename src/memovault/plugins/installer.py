@@ -6,7 +6,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -25,12 +24,11 @@ def _validate_api_url(url: str) -> str:
         raise ValueError(f"api_url must use http or https, got: {url!r}")
     # Reject shell metacharacters that could break out of the quoted string
     if re.search(r'[`$"\\;\n\r|&<>!{}()\[\]]', url):
-        raise ValueError(
-            f"api_url contains characters that are unsafe in shell scripts: {url!r}"
-        )
+        raise ValueError(f"api_url contains characters that are unsafe in shell scripts: {url!r}")
     if len(url) > 256:
         raise ValueError("api_url is too long (max 256 chars)")
     return url
+
 
 logger = get_logger(__name__)
 
@@ -72,6 +70,7 @@ class Platform(ABC):
 
 # ── Claude Code ───────────────────────────────────────────────────────────────
 
+
 @_register
 class ClaudeCodePlatform(Platform):
     name = "claude-code"
@@ -91,26 +90,32 @@ class ClaudeCodePlatform(Platform):
             try:
                 settings = json.loads(path.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
-                logger.warning("Could not parse existing Claude Code settings.json — starting fresh")
+                logger.warning(
+                    "Could not parse existing Claude Code settings.json — starting fresh"
+                )
 
         hooks = settings.setdefault("hooks", {})
 
         # UserPromptSubmit — prepend memory context
         prompt_hooks = hooks.setdefault("UserPromptSubmit", [])
         if not any(h.get("description", "").startswith("MemoVault") for h in prompt_hooks):
-            prompt_hooks.append({
-                "matcher": ".*",
-                "command": f"memovault hook prompt-submit --api {self.api_url}",
-                "description": "MemoVault: inject relevant memory context",
-            })
+            prompt_hooks.append(
+                {
+                    "matcher": ".*",
+                    "command": f"memovault hook prompt-submit --api {self.api_url}",
+                    "description": "MemoVault: inject relevant memory context",
+                }
+            )
 
         # Stop — save session summary
         stop_hooks = hooks.setdefault("Stop", [])
         if not any(h.get("description", "").startswith("MemoVault") for h in stop_hooks):
-            stop_hooks.append({
-                "command": f"memovault hook session-end --api {self.api_url}",
-                "description": "MemoVault: save session summary",
-            })
+            stop_hooks.append(
+                {
+                    "command": f"memovault hook session-end --api {self.api_url}",
+                    "description": "MemoVault: save session summary",
+                }
+            )
 
         path.write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"  ✓  Hooks written to {path}")
@@ -126,7 +131,8 @@ class ClaudeCodePlatform(Platform):
 
         for key in ("UserPromptSubmit", "Stop"):
             hooks[key] = [
-                h for h in hooks.get(key, [])
+                h
+                for h in hooks.get(key, [])
                 if not h.get("description", "").startswith("MemoVault")
             ]
 
@@ -143,8 +149,7 @@ class ClaudeCodePlatform(Platform):
             for h in hooks.get("UserPromptSubmit", [])
         )
         stop_hooked = any(
-            h.get("description", "").startswith("MemoVault")
-            for h in hooks.get("Stop", [])
+            h.get("description", "").startswith("MemoVault") for h in hooks.get("Stop", [])
         )
         return {
             "installed": prompt_hooked and stop_hooked,
@@ -155,6 +160,7 @@ class ClaudeCodePlatform(Platform):
 
 
 # ── Cursor ────────────────────────────────────────────────────────────────────
+
 
 @_register
 class CursorPlatform(Platform):
@@ -195,7 +201,9 @@ class CursorPlatform(Platform):
 
         path.write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"  ✓  MemoVault config written to {path}")
-        print("  ℹ  Cursor hooks use the background REST API — make sure `memovault api` is running")
+        print(
+            "  ℹ  Cursor hooks use the background REST API — make sure `memovault api` is running"
+        )
 
     def uninstall(self) -> None:
         path = self._find_settings()
@@ -218,6 +226,7 @@ class CursorPlatform(Platform):
 
 # ── Gemini CLI ────────────────────────────────────────────────────────────────
 
+
 @_register
 class GeminiPlatform(Platform):
     name = "gemini"
@@ -230,7 +239,7 @@ class GeminiPlatform(Platform):
     ]
 
     _MARKER_START = "# <<< MemoVault gemini hook >>>"
-    _MARKER_END   = "# <<< /MemoVault gemini hook >>>"
+    _MARKER_END = "# <<< /MemoVault gemini hook >>>"
 
     def _active_shell_rc(self) -> Path:
         shell = os.environ.get("SHELL", "/bin/bash")
@@ -294,7 +303,9 @@ EOF
                 continue
             start = content.find(self._MARKER_START)
             end = content.find(self._MARKER_END) + len(self._MARKER_END)
-            rc.write_text(content[:start].rstrip() + "\n" + content[end:].lstrip(), encoding="utf-8")
+            rc.write_text(
+                content[:start].rstrip() + "\n" + content[end:].lstrip(), encoding="utf-8"
+            )
             print(f"  ✓  MemoVault gemini hook removed from {rc}")
             return
         print("  ℹ  No MemoVault gemini hook found — nothing to remove")
@@ -308,13 +319,14 @@ EOF
 
 # ── Codex CLI ─────────────────────────────────────────────────────────────────
 
+
 @_register
 class CodexPlatform(Platform):
     name = "codex"
     description = "OpenAI Codex CLI — wraps `codex` command to inject memory context"
 
     _MARKER_START = "# <<< MemoVault codex hook >>>"
-    _MARKER_END   = "# <<< /MemoVault codex hook >>>"
+    _MARKER_END = "# <<< /MemoVault codex hook >>>"
 
     def _active_shell_rc(self) -> Path:
         shell = os.environ.get("SHELL", "/bin/bash")
@@ -375,7 +387,9 @@ except: pass
                 continue
             start = content.find(self._MARKER_START)
             end = content.find(self._MARKER_END) + len(self._MARKER_END)
-            rc.write_text(content[:start].rstrip() + "\n" + content[end:].lstrip(), encoding="utf-8")
+            rc.write_text(
+                content[:start].rstrip() + "\n" + content[end:].lstrip(), encoding="utf-8"
+            )
             print(f"  ✓  MemoVault codex hook removed from {rc}")
             return
         print("  ℹ  No MemoVault codex hook found — nothing to remove")
@@ -388,6 +402,7 @@ except: pass
 
 
 # ── Installer facade ──────────────────────────────────────────────────────────
+
 
 class PluginInstaller:
     """Facade for installing / uninstalling MemoVault hooks across platforms."""
@@ -417,10 +432,12 @@ class PluginInstaller:
         for name, cls in _REGISTRY.items():
             p = cls(api_url=self.api_url)
             s = p.status()
-            rows.append({
-                "platform": name,
-                "description": cls.description,
-                "detected": p.detect(),
-                **s,
-            })
+            rows.append(
+                {
+                    "platform": name,
+                    "description": cls.description,
+                    "detected": p.detect(),
+                    **s,
+                }
+            )
         return rows

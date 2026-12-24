@@ -32,9 +32,7 @@ class OpenAIEmbedderConfig(BaseEmbedderConfig):
 class OllamaEmbedderConfig(BaseEmbedderConfig):
     """Ollama Embedder configuration."""
 
-    api_base: str = Field(
-        default="http://localhost:11434", description="Base URL for Ollama API"
-    )
+    api_base: str = Field(default="http://localhost:11434", description="Base URL for Ollama API")
 
 
 class SentenceTransformerConfig(BaseEmbedderConfig):
